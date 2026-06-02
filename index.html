@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMS3007 — Naïve Bayes Cheat Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f14;
+    --surface: #16161f;
+    --surface2: #1e1e2a;
+    --border: #2a2a40;
+    --text: #e0e0f0;
+    --muted: #7878a0;
+    --accent: #7c6bff;
+    --accent2: #6bffdb;
+    --coral: #ff6b7a;
+    --amber: #ffcf6b;
+    --green: #6bff8f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem;
+  }
+  /* HEADER */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: .5rem;
+    margin-bottom: .8rem;
+  }
+  .header h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: .04em;
+  }
+  .header .sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  /* GRID LAYOUT */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: .6rem;
+  }
+  .col-span-2 { grid-column: span 2; }
+  .col-span-3 { grid-column: span 3; }
+  /* BLOCK */
+  .block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: .65rem .8rem;
+  }
+  .block.accent-border { border-left: 3px solid var(--accent); }
+  .block.coral-border  { border-left: 3px solid var(--coral); }
+  .block.teal-border   { border-left: 3px solid var(--accent2); }
+  .block.amber-border  { border-left: 3px solid var(--amber); }
+  .block.green-border  { border-left: 3px solid var(--green); }
+  /* BLOCK TITLE */
+  .block-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: .4rem;
+    padding-bottom: .3rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .block-title.purple { color: var(--accent); }
+  .block-title.teal   { color: var(--accent2); }
+  .block-title.coral  { color: var(--coral); }
+  .block-title.amber  { color: var(--amber); }
+  .block-title.green  { color: var(--green); }
+  /* FORMULA */
+  .formula {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    background: var(--surface2);
+    border-radius: 4px;
+    padding: .35rem .5rem;
+    margin: .3rem 0;
+    line-height: 1.6;
+  }
+  /* LIST */
+  ul, ol { padding-left: 1rem; }
+  li { margin-bottom: .15rem; color: var(--muted); }
+  li strong { color: var(--text); }
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: .3rem; }
+  th { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); font-weight: 500; padding: 3px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  td { padding: 3px 6px; color: var(--text); border-bottom: 1px dotted var(--border); }
+  td.mono { font-family: 'IBM Plex Mono', monospace; color: var(--accent2); }
+  /* TAG */
+  .tag {
+    display: inline-block;
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+  }
+  .tag.accent { background: rgba(124,107,255,.18); color: var(--accent); }
+  .tag.teal   { background: rgba(107,255,219,.12); color: var(--accent2); }
+  .tag.coral  { background: rgba(255,107,122,.12); color: var(--coral); }
+  .tag.amber  { background: rgba(255,207,107,.12); color: var(--amber); }
+  .tag.green  { background: rgba(107,255,143,.12); color: var(--green); }
+  /* MNEMONIC */
+  .mnem {
+    background: rgba(124,107,255,.08);
+    border: 1px solid rgba(124,107,255,.25);
+    border-radius: 4px;
+    padding: .3rem .5rem;
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: .3rem;
+  }
+  .mnem .key { font-weight: 600; font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+  /* STEP */
+  .steps { list-style: none; padding: 0; }
+  .steps li {
+    display: flex;
+    gap: 6px;
+    margin-bottom: .25rem;
+    color: var(--muted);
+  }
+  .step-n {
+    min-width: 16px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  /* WARN */
+  .warn {
+    background: rgba(255,107,122,.08);
+    border: 1px solid rgba(255,107,122,.2);
+    border-radius: 4px;
+    padding: .3rem .5rem;
+    color: var(--coral);
+    font-size: 11px;
+    margin-top: .3rem;
+  }
+  /* GOOD */
+  .good {
+    background: rgba(107,255,143,.08);
+    border: 1px solid rgba(107,255,143,.2);
+    border-radius: 4px;
+    padding: .3rem .5rem;
+    color: var(--green);
+    font-size: 11px;
+    margin-top: .3rem;
+  }
+  p { color: var(--muted); font-size: 12px; margin-bottom: .2rem; }
+  p strong { color: var(--text); }
+  h3 { font-size: 12px; font-weight: 500; color: var(--text); margin: .3rem 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div>
+      <h1>⚡ COMS3007 — Naïve Bayes &amp; Probability · CHEAT SHEET</h1>
+      <div class="sub">Lectures 1.1 &amp; 1.2 · Simon Rosen · Wits University</div>
+    </div>
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted); text-align:right">
+      <span class="tag accent">EXAM READY</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- ── COL 1+2: Core Rules ── -->
+    <div class="block accent-border col-span-2">
+      <div class="block-title purple">🔑 The Four Fundamental Rules</div>
+      <table>
+        <tr>
+          <th>Rule</th><th>Formula</th><th>Say It</th>
+        </tr>
+        <tr>
+          <td><span class="tag accent">Sum</span></td>
+          <td class="mono">p(X) = Σᵧ p(X,Y)</td>
+          <td style="font-size:11px; color:var(--muted)">Sum out Y to get marginal X</td>
+        </tr>
+        <tr>
+          <td><span class="tag teal">Product</span></td>
+          <td class="mono">p(X,Y) = p(X)·p(Y|X)</td>
+          <td style="font-size:11px; color:var(--muted)">Joint = marginal × conditional</td>
+        </tr>
+        <tr>
+          <td><span class="tag coral">Bayes</span></td>
+          <td class="mono">p(Y|X) = p(X|Y)·p(Y)/p(X)</td>
+          <td style="font-size:11px; color:var(--muted)">Posterior ∝ Likelihood × Prior</td>
+        </tr>
+        <tr>
+          <td><span class="tag amber">Cond. Ind.</span></td>
+          <td class="mono">p(X,Y|Z) = p(X|Z)·p(Y|Z)</td>
+          <td style="font-size:11px; color:var(--muted)">Z explains all dependence</td>
+        </tr>
+      </table>
+      <div class="mnem">
+        <span class="key">SPBC</span> = Sum · Product · Bayes · Conditional-independence (derivation order)
+      </div>
+    </div>
+
+    <!-- ── Bayes Components ── -->
+    <div class="block teal-border col-span-2">
+      <div class="block-title teal">🎯 Bayes' Rule Anatomy</div>
+      <div class="formula">p(Y|X) = p(X|Y) · p(Y) / p(X)</div>
+      <table>
+        <tr><th>Term</th><th>Name</th><th>Meaning</th></tr>
+        <tr><td class="mono">p(Y|X)</td><td><span class="tag teal">Posterior</span></td><td style="color:var(--muted); font-size:11px">What we WANT. Belief after data.</td></tr>
+        <tr><td class="mono">p(X|Y)</td><td><span class="tag accent">Likelihood</span></td><td style="color:var(--muted); font-size:11px">Prob of data given class Y</td></tr>
+        <tr><td class="mono">p(Y)</td><td><span class="tag coral">Prior</span></td><td style="color:var(--muted); font-size:11px">Belief BEFORE data. Class frequency.</td></tr>
+        <tr><td class="mono">p(X)</td><td><span class="tag amber">Evidence</span></td><td style="color:var(--muted); font-size:11px">Normaliser. Same for all classes.</td></tr>
+      </table>
+      <div class="mnem"><span class="key">LLPP</span> — "Like Pretty People Posing" = Likelihood × Prior / (Prior-evidence Product)</div>
+    </div>
+
+    <!-- ── Naïve Bayes Formula ── -->
+    <div class="block accent-border col-span-2">
+      <div class="block-title purple">🤖 Naïve Bayes Classifier</div>
+      <div class="formula">P(c|x) = [Π_{i=1}^{n} P(xᵢ|c) · P(c)] / P(x)</div>
+      <div class="formula">c* = argmax_c P(c|x) = argmax_c P(x|c)·P(c)   [MAP]</div>
+      <p>Drop P(x) when comparing — it's the same for all classes!</p>
+      <ul class="steps" style="margin-top:.3rem">
+        <li><div class="step-n">1</div><strong>Train:</strong> Compute P(c) and P(xᵢ|c) from training data</li>
+        <li><div class="step-n">2</div><strong>For each new x:</strong> Compute P(x|c)·P(c) for each class c</li>
+        <li><div class="step-n">3</div><strong>Predict:</strong> Pick the class with highest score (MAP)</li>
+      </ul>
+      <div class="mnem"><span class="key">MAP</span> = Maximum A Posteriori — "the MAP is where you end up after seeing evidence"</div>
+    </div>
+
+    <!-- ── Key Assumption ── -->
+    <div class="block teal-border col-span-2">
+      <div class="block-title teal">🧠 The Naïve Assumption</div>
+      <p>Features x₁,…,xₙ are <strong>conditionally independent given class c:</strong></p>
+      <div class="formula">p(x|c) = Π_{i=1}^{n} p(xᵢ|c)</div>
+      <table>
+        <tr><th>Without NB</th><th>With NB</th></tr>
+        <tr>
+          <td style="color:var(--coral)">1 table of size 2ⁿ</td>
+          <td style="color:var(--green)">n tables of size 2</td>
+        </tr>
+        <tr>
+          <td style="color:var(--coral); font-size:11px">n=100 → 10³⁰ cells 😱</td>
+          <td style="color:var(--green); font-size:11px">n=100 → 200 cells 🎉</td>
+        </tr>
+      </table>
+      <p style="margin-top:.3rem">Alice &amp; Bob both late: <span style="color:var(--coral)">P(A,B) ≠ P(A)·P(B)</span><br>
+      But given train strike T: <span style="color:var(--green)">P(A,B|T) = P(A|T)·P(B|T)</span></p>
+    </div>
+
+    <!-- ── Worked Spam Example ── -->
+    <div class="block coral-border col-span-2">
+      <div class="block-title coral">📧 Spam Inference Example — E7 = (Buy, Money, Online, Today)</div>
+      <p><strong>Priors:</strong> P(spam)=4/6, P(ham)=2/6 &nbsp;|&nbsp; <strong>Encoding:</strong> (1,0,1,0,0,1,1)</p>
+      <div class="formula">P(E7|spam) = ¼·¾·¼·¼·¾·¾·¾ = 0.0049  (present→p, absent→1-p)</div>
+      <div class="formula">P(E7|ham)  = ½·½·½·½·½·½·½ = 0.0078</div>
+      <div class="formula">P(spam|E7) = (0.0049·⁴⁄₆) / [(0.0049·⁴⁄₆)+(0.0078·²⁄₆)] = 0.5586</div>
+      <p>→ Classify as <span class="tag coral">SPAM</span> (55.86%)</p>
+      <div class="warn">For absent features (0): multiply by <strong>1 − P(word|class)</strong>, not 1! Absence IS evidence.</div>
+    </div>
+
+    <!-- ── Smoothing ── -->
+    <div class="block amber-border col-span-2">
+      <div class="block-title amber">🧂 Laplace Smoothing (Fix Zero-Prob)</div>
+      <div class="warn">Problem: If word never seen in class → P=0 → entire likelihood=0 (impossible, not just unseen!)</div>
+      <div class="formula">P(word|c) = (count(word,c) + k) / (count(c) + n·k)</div>
+      <p><strong>n</strong> = number of possible values of word (e.g. 2 for binary: {0,1})</p>
+      <p><strong>k</strong> = smoothing constant (usually k=1)</p>
+      <p><strong>Example:</strong> P(robot|spam) with 0 occurrences, 4 spam, n=2, k=1:</p>
+      <div class="formula">(0+1) / (4+2×1) = 1/6</div>
+      <div class="good">Add k to ALL value types (add to denominator: n×k). Keeps distribution valid.</div>
+      <div class="mnem"><span class="key">🧂</span> "Sprinkle imaginary friends at every seat" — one fake count per possible value</div>
+    </div>
+
+    <!-- ── Underflow ── -->
+    <div class="block amber-border">
+      <div class="block-title amber">📉 Underflow → Use Logs</div>
+      <div class="warn">0.1×0.2×0.05×… → 0.000000001 → rounded to 0!</div>
+      <div class="formula">log(A·B/C) =<br>log(A)+log(B)−log(C)</div>
+      <p>Products → Sums. Division → Subtraction.</p>
+      <p>Log is monotone: argmax preserved!</p>
+      <div class="mnem"><span class="key">×→+</span> when in log-space</div>
+    </div>
+
+    <!-- ── Gaussian ── -->
+    <div class="block teal-border">
+      <div class="block-title teal">📊 Gaussian (Normal) Dist.</div>
+      <div class="formula">N(x;μ,σ²) =<br>(1/√(2πσ²))·e^{-(x-μ)²/2σ²}</div>
+      <p><strong>MLE Parameters:</strong></p>
+      <div class="formula">μ̂ = (1/n)Σxᵢ<br>σ̂² = (1/n)Σ(xᵢ−μ̂)²</div>
+      <p>Multivariate: replace σ² with covariance matrix Σ (d×d). Has d(d+1)/2 params (symmetric).</p>
+    </div>
+
+    <!-- ── RV Basics ── -->
+    <div class="block accent-border">
+      <div class="block-title purple">📐 Random Variables</div>
+      <table>
+        <tr><th>Type</th><th>Sum</th><th>Example</th></tr>
+        <tr><td><span class="tag accent">Discrete</span></td><td class="mono">Σp(x)=1</td><td style="font-size:11px">Game outcome</td></tr>
+        <tr><td><span class="tag teal">Continuous</span></td><td class="mono">∫p(x)dx=1</td><td style="font-size:11px">Salary</td></tr>
+      </table>
+      <p style="margin-top:.3rem">RV states must be:</p>
+      <div class="mnem"><span class="key">ME-CE</span> Mutually Exclusive + Collectively Exhaustive</div>
+      <p style="margin-top:.3rem"><strong>Notation:</strong> X = RV (capital), x = value (lowercase)</p>
+    </div>
+
+    <!-- ── Joint/Marginal Table ── -->
+    <div class="block accent-border">
+      <div class="block-title purple">📊 Joint Distribution Example</div>
+      <table>
+        <tr><th></th><th>Y=ham</th><th>Y=spam</th></tr>
+        <tr><td class="mono">X=yes</td><td>0.01</td><td>0.25</td></tr>
+        <tr><td class="mono">X=no</td><td>0.49</td><td>0.25</td></tr>
+      </table>
+      <p style="margin-top:.3rem"><strong>Marginals:</strong></p>
+      <div class="formula">P(X=no)=0.49+0.25=0.74<br>P(Y=ham)=0.01+0.49=0.50</div>
+      <p><strong>Conditional:</strong></p>
+      <div class="formula">P(X=yes|Y=ham)=0.01/0.50=0.02</div>
+    </div>
+
+    <!-- ── Likelihood / MLE ── -->
+    <div class="block green-border">
+      <div class="block-title green">📈 Likelihood &amp; MLE</div>
+      <div class="formula">p(D|M) = Π_{i=1}^{N} p(xᵢ|M)</div>
+      <p>iid = independently, identically distributed</p>
+      <p><strong>MLE:</strong> find M that maximises likelihood:</p>
+      <div class="formula">M* = argmax_M p(D|M)</div>
+      <p>In log-space: <span style="font-family:'IBM Plex Mono',monospace; color:var(--accent2)">Σᵢ log p(xᵢ|M)</span></p>
+      <div class="mnem"><span class="key">MLE</span> "Most Likely Explanation"</div>
+    </div>
+
+    <!-- ── Confusion Matrix ── -->
+    <div class="block coral-border">
+      <div class="block-title coral">🧮 Confusion Matrix &amp; Accuracy</div>
+      <table>
+        <tr><th>Pred\Actual</th><th>Cat</th><th>Dog</th><th>Rabbit</th></tr>
+        <tr><td class="mono">Cat</td><td style="color:var(--green)">5</td><td>2</td><td>0</td></tr>
+        <tr><td class="mono">Dog</td><td>3</td><td style="color:var(--green)">3</td><td>2</td></tr>
+        <tr><td class="mono">Rabbit</td><td>0</td><td>1</td><td style="color:var(--green)">11</td></tr>
+      </table>
+      <div class="formula">Acc = diagonals/total = 19/27 ≈ 0.704</div>
+      <div class="warn">ALWAYS evaluate on TEST data, never training data!</div>
+    </div>
+
+    <!-- ── Problems / Verdicts ── -->
+    <div class="block coral-border">
+      <div class="block-title coral">⚠️ NB Problems</div>
+      <ul>
+        <li><strong>Independence violated</strong> — correlated features mislead</li>
+        <li><strong>Zero-frequency</strong> → Laplace smooth</li>
+        <li><strong>Underflow</strong> → use log probabilities</li>
+        <li><strong>"Too naïve"</strong> — marginals can't capture joint patterns</li>
+        <li><strong>Adversarial</strong> — add ham words to fool filter</li>
+      </ul>
+      <div class="good">Strengths: fast, simple, probabilistic outputs, works great on text</div>
+    </div>
+
+    <!-- ── PGM ── -->
+    <div class="block teal-border">
+      <div class="block-title teal">🕸️ Probabilistic Graphical Models</div>
+      <p>NB as PGM — Y is root, all Xᵢ are children:</p>
+      <div class="formula">P(X₁,…,Xₙ,Y) = P(Y)·Π P(Xᵢ|Y)</div>
+      <p>Full PGMs allow arbitrary dependence structures. Each node stores a <strong>CPT</strong> (Conditional Probability Table).</p>
+      <div class="mnem"><span class="key">PGM</span> NB is the simplest PGM: star-shaped graph.</div>
+    </div>
+
+    <!-- ── Master Abbrevs ── -->
+    <div class="block accent-border col-span-2">
+      <div class="block-title purple">🧠 All Mnemonics &amp; Abbreviations</div>
+      <table>
+        <tr><th>Abbrev</th><th>Full</th><th>Trick</th></tr>
+        <tr><td class="mono">FOP</td><td>Features, Outcomes, Predictions</td><td style="font-size:11px">3 reasons for probability</td></tr>
+        <tr><td class="mono">ME-CE</td><td>Mutually Exclusive, Collectively Exhaustive</td><td style="font-size:11px">RV requirements</td></tr>
+        <tr><td class="mono">iid</td><td>Independently, Identically Distributed</td><td style="font-size:11px">Allows Π likelihood</td></tr>
+        <tr><td class="mono">MLE</td><td>Maximum Likelihood Estimate</td><td style="font-size:11px">"Most Likely Explanation"</td></tr>
+        <tr><td class="mono">MAP</td><td>Maximum A Posteriori</td><td style="font-size:11px">argmax posterior; drop P(x)</td></tr>
+        <tr><td class="mono">NB</td><td>Naïve Bayes</td><td style="font-size:11px">Cond. independence → n 1D tables</td></tr>
+        <tr><td class="mono">SPBC</td><td>Sum, Product, Bayes, Cond. Ind.</td><td style="font-size:11px">Derivation order of 4 rules</td></tr>
+        <tr><td class="mono">LLPP</td><td>Likelihood×Prior / evidence-Product</td><td style="font-size:11px">"Like Pretty People Posing"</td></tr>
+        <tr><td class="mono">CPT</td><td>Conditional Probability Table</td><td style="font-size:11px">Table for each node in PGM</td></tr>
+        <tr><td class="mono">×→+</td><td>Multiplication → Addition</td><td style="font-size:11px">When taking log (underflow fix)</td></tr>
+      </table>
+    </div>
+
+    <!-- ── When to use NB ── -->
+    <div class="block green-border col-span-2">
+      <div class="block-title green">🗺️ When to Use Naïve Bayes?</div>
+      <table>
+        <tr><th>Condition</th><th>Decision</th></tr>
+        <tr><td>Labelled training data?</td><td style="color:var(--green)">Yes → supervised learning (NB, Decision Trees)</td></tr>
+        <tr><td>Predicting discrete classes?</td><td style="color:var(--green)">Yes → classification (NB if probabilistic output wanted)</td></tr>
+        <tr><td>Predicting continuous value?</td><td style="color:var(--amber)">→ Regression</td></tr>
+        <tr><td>No labels?</td><td style="color:var(--coral)">→ Unsupervised learning</td></tr>
+        <tr><td>Features continuous?</td><td style="color:var(--accent)">Use Gaussian NB: model each P(xᵢ|c) as Gaussian</td></tr>
+        <tr><td>Features binary?</td><td style="color:var(--accent)">Use Bernoulli NB: P(xᵢ|c) and 1−P(xᵢ|c) for 0/1</td></tr>
+      </table>
+    </div>
+
+  </div><!-- end grid -->
+
+</div><!-- end page -->
+</body>
+</html>
